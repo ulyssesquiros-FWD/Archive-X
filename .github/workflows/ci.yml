@@ -1,0 +1,56 @@
+name: ARCHIVE X CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: Format, Clippy, Integration Tests & Release Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: archivex
+          POSTGRES_PASSWORD: archivex_ci_password
+          POSTGRES_DB: archive_x_test
+        ports:
+          - 5439:5432
+        options: >-
+          --health-cmd="pg_isready -U archivex -d archive_x_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Run Clippy linter
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Run integration tests against PostgreSQL 17
+        env:
+          TEST_DATABASE_URL: postgres://archivex:archivex_ci_password@127.0.0.1:5439/archive_x_test
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release

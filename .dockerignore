@@ -1,0 +1,12 @@
+/target
+.git
+.github
+.env
+.env.*
+!.env.example
+docs
+tests
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
