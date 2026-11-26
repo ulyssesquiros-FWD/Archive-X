@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{{ case_file.case_code }} — {{ case_file.title }} | ARCHIVE X{% endblock %}
+
+{% block content %}
+  <div class="ax-action-bar">
+    <a href="/" class="ax-btn ax-btn-secondary">&larr; BACK TO ARCHIVE</a>
+
+    <div class="ax-action-group">
+      <a href="/cases/{{ case_file.id }}/edit" class="ax-btn">EDIT CASE</a>
+      {% if is_authenticated %}
+        <button type="button" class="ax-btn ax-btn-danger" data-open-delete-modal="true">
+          DELETE CASE
+        </button>
+      {% else %}
+        <a href="/login?next=/cases/{{ case_file.id }}" class="ax-btn ax-btn-danger">
+          DELETE CASE
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <article class="ax-dossier-header">
+    <div class="ax-case-top">
+      <span class="ax-case-code">DOSSIER // {{ case_file.case_code }}</span>
+      <div class="ax-badge-group">
+        <span class="ax-badge {{ case_file.classification_modifier() }}">{{ case_file.classification }}</span>
+        <span class="ax-badge {{ case_file.status_modifier() }}">{{ case_file.status }}</span>
+      </div>
+    </div>
+
+    <h2 class="ax-page-title">{{ case_file.title }}</h2>
+
+    <dl class="ax-meta-grid">
+      <div class="ax-meta-item">
+        <dt>CATEGORY</dt>
+        <dd>{{ case_file.category_label() }}</dd>
+      </div>
+      <div class="ax-meta-item">
+        <dt>FICTIONAL LOCATION</dt>
+        <dd>{{ case_file.location }}</dd>
+      </div>
+      <div class="ax-meta-item">
+        <dt>INCIDENT DATE</dt>
+        <dd>{{ case_file.incident_date_formatted() }}</dd>
+      </div>
+      <div class="ax-meta-item">
+        <dt>TIMESTAMPS</dt>
+        <dd>LOGGED {{ case_file.created_at_formatted() }}<br>UPDATED {{ case_file.updated_at_formatted() }}</dd>
+      </div>
+    </dl>
+  </article>
+
+  <section class="ax-dossier-body">
+    <div class="ax-panel">
+      <p class="ax-eyebrow">EXECUTIVE BRIEF</p>
+      <div class="ax-summary-callout">{{ case_file.summary }}</div>
+    </div>
+
+    <div class="ax-panel">
+      <p class="ax-eyebrow">FULL INVESTIGATION RECORD</p>
+      <div class="ax-description-text">{{ case_file.description }}</div>
+    </div>
+
+    <div class="ax-panel">
+      <p class="ax-eyebrow">EVIDENCE REFERENCE</p>
+      {% if case_file.has_evidence() %}
+        <a href="{{ case_file.evidence_href() }}" target="_blank" rel="noopener noreferrer" class="ax-evidence-link">
+          {{ case_file.evidence_href() }}
+        </a>
+      {% else %}
+        <span class="ax-case-meta">No external evidence URL attached to this dossier.</span>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="ax-related-section" aria-label="Related Files">
+    <p class="ax-eyebrow">POSTGRESQL ATTRIBUTE CORRELATION</p>
+    <h3 class="ax-page-title">RELATED FILES</h3>
+    <p class="ax-related-note">These files share one or more classification attributes.</p>
+
+    {% if related_files.is_empty() %}
+      <div class="ax-empty-state">
+        <p class="ax-empty-copy">No other dossiers currently share the same category or location.</p>
+      </div>
+    {% else %}
+      <div class="ax-related-grid">
+        {% for rel in related_files %}
+          <a href="/cases/{{ rel.id }}" class="ax-case-card">
+            <div class="ax-case-top">
+              <span class="ax-case-code">{{ rel.case_code }}</span>
+              <span class="ax-badge {{ rel.status_modifier() }}">{{ rel.status }}</span>
+            </div>
+            <h4 class="ax-case-title">{{ rel.title }}</h4>
+            <div class="ax-case-meta">
+              <span><strong>CAT:</strong> {{ rel.category_label() }}</span>
+              <span><strong>LOC:</strong> {{ rel.location }}</span>
+              <span><strong>CLASS:</strong> {{ rel.classification }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if is_authenticated %}
+    <dialog id="ax-delete-dialog" class="ax-dialog" aria-labelledby="ax-delete-title">
+      <p class="ax-eyebrow">CONFIRMATION REQUIRED</p>
+      <h3 id="ax-delete-title" class="ax-dialog-title">Purge Dossier {{ case_file.case_code }}?</h3>
+      <p class="ax-case-summary">
+        This action permanently removes "{{ case_file.title }}" from the PostgreSQL archive. It cannot be undone.
+      </p>
+      <div class="ax-dialog-actions">
+        <button type="button" class="ax-btn ax-btn-secondary" data-close-delete-modal="true">CANCEL</button>
+        <form method="post" action="/cases/{{ case_file.id }}/delete">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="ax-btn ax-btn-danger">CONFIRM DELETE</button>
+        </form>
+      </div>
+    </dialog>
+  {% endif %}
+{% endblock %}

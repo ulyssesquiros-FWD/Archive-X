@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}ADMIN CLEARANCE — ARCHIVE X{% endblock %}
+
+{% block content %}
+  <div class="ax-login-wrap">
+    <section class="ax-panel">
+      <p class="ax-eyebrow">SECURITY TERMINAL // SINGLE ADMINISTRATOR</p>
+      <h2 class="ax-page-title">Clearance Verification</h2>
+      <p class="ax-case-summary">
+        Authenticate to register, modify, or purge classified dossiers.
+      </p>
+
+      {% match error %}
+        {% when Some with (err) %}
+          <div class="ax-banner ax-banner-error" role="alert">
+            {{ err }}
+          </div>
+        {% when None %}
+      {% endmatch %}
+
+      <form method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ login_csrf_token }}">
+        <input type="hidden" name="next" value="{{ next_path }}">
+
+        <div class="ax-field">
+          <label for="admin-password" class="ax-label">ADMINISTRATOR PASSPHRASE</label>
+          <input
+            id="admin-password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter clearance passphrase"
+            class="ax-input"
+          >
+        </div>
+
+        <div class="ax-form-footer">
+          <a href="/" class="ax-btn ax-btn-secondary">RETURN</a>
+          <button type="submit" class="ax-btn ax-btn-primary">AUTHORIZE SESSION</button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% endblock %}

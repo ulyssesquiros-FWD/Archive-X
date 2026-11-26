@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}ARCHIVE X — Investigation Dashboard{% endblock %}
+
+{% block content %}
+  <section class="ax-section-head">
+    <div>
+      <p class="ax-eyebrow">DIVISION TELEMETRY // ACTIVE ARCHIVE</p>
+      <h2 class="ax-page-title">Investigation Dashboard</h2>
+    </div>
+    <a href="/cases/new" class="ax-btn ax-btn-primary">+ NEW CASE</a>
+  </section>
+
+  <section class="ax-stats-grid" aria-label="Archive Telemetry">
+    <article class="ax-stat-card">
+      <div class="ax-stat-label">TOTAL DOSSIERS</div>
+      <div class="ax-stat-value">{{ stats.total_cases }}</div>
+    </article>
+    <article class="ax-stat-card stat-open">
+      <div class="ax-stat-label">OPEN</div>
+      <div class="ax-stat-value">{{ stats.open_cases }}</div>
+    </article>
+    <article class="ax-stat-card stat-investigating">
+      <div class="ax-stat-label">INVESTIGATING</div>
+      <div class="ax-stat-value">{{ stats.investigating_cases }}</div>
+    </article>
+    <article class="ax-stat-card stat-resolved">
+      <div class="ax-stat-label">RESOLVED</div>
+      <div class="ax-stat-value">{{ stats.resolved_cases }}</div>
+    </article>
+  </section>
+
+  <section class="ax-panel" aria-label="Search and Filter Dossiers">
+    <form method="get" action="/" class="ax-filter-form">
+      <div class="ax-field">
+        <label for="filter-q" class="ax-label">SEARCH TITLE OR CODE</label>
+        <input
+          id="filter-q"
+          type="search"
+          name="q"
+          value="{{ query_q }}"
+          placeholder="AX-2026-0001 or signal..."
+          class="ax-input"
+        >
+      </div>
+
+      <div class="ax-field">
+        <label for="filter-category" class="ax-label">CATEGORY</label>
+        <select id="filter-category" name="category" class="ax-select">
+          <option value="">ALL CATEGORIES</option>
+          {% for cat in categories %}
+            <option value="{{ cat.as_db_str() }}" {% if cat.as_db_str() == query_category %}selected{% endif %}>
+              {{ cat.label() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="ax-field">
+        <label for="filter-status" class="ax-label">STATUS</label>
+        <select id="filter-status" name="status" class="ax-select">
+          <option value="">ALL STATUSES</option>
+          {% for st in statuses %}
+            <option value="{{ st.as_db_str() }}" {% if st.as_db_str() == query_status %}selected{% endif %}>
+              {{ st.as_db_str() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="ax-field">
+        <label for="filter-classification" class="ax-label">CLASSIFICATION</label>
+        <select id="filter-classification" name="classification" class="ax-select">
+          <option value="">ALL LEVELS</option>
+          {% for cls in classifications %}
+            <option value="{{ cls.as_db_str() }}" {% if cls.as_db_str() == query_classification %}selected{% endif %}>
+              {{ cls.as_db_str() }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="ax-field">
+        <label for="filter-sort" class="ax-label">SORT ORDER</label>
+        <select id="filter-sort" name="sort" class="ax-select">
+          <option value="created_desc" {% if query_sort == "created_desc" %}selected{% endif %}>NEWEST LOGGED</option>
+          <option value="created_asc" {% if query_sort == "created_asc" %}selected{% endif %}>OLDEST LOGGED</option>
+          <option value="incident_desc" {% if query_sort == "incident_desc" %}selected{% endif %}>INCIDENT (NEWEST)</option>
+          <option value="incident_asc" {% if query_sort == "incident_asc" %}selected{% endif %}>INCIDENT (OLDEST)</option>
+        </select>
+      </div>
+
+      <div class="ax-filter-actions">
+        <button type="submit" class="ax-btn">FILTER</button>
+        {% if has_active_filters %}
+          <a href="/" class="ax-btn ax-btn-secondary">CLEAR</a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if cases.is_empty() %}
+      <div class="ax-empty-state">
+        <p class="ax-empty-code">SIGNAL // 0 MATCHING RECORDS</p>
+        <h3 class="ax-empty-title">No Dossiers Match Current Parameters</h3>
+        <p class="ax-empty-copy">
+          {% if has_active_filters %}
+            Adjust your search query or classification filters to inspect other archived records.
+          {% else %}
+            The active vault currently holds zero records. Register a new anomaly dossier to begin.
+          {% endif %}
+        </p>
+        {% if has_active_filters %}
+          <a href="/" class="ax-btn">RESET FILTERS</a>
+        {% else %}
+          <a href="/cases/new" class="ax-btn ax-btn-primary">+ NEW CASE</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="ax-case-list">
+        {% for c in cases %}
+          <a href="/cases/{{ c.id }}" class="ax-case-card">
+            <div class="ax-case-top">
+              <span class="ax-case-code">{{ c.case_code }}</span>
+              <div class="ax-badge-group">
+                <span class="ax-badge {{ c.classification_modifier() }}">{{ c.classification }}</span>
+                <span class="ax-badge {{ c.status_modifier() }}">{{ c.status }}</span>
+              </div>
+            </div>
+            <h3 class="ax-case-title">{{ c.title }}</h3>
+            <p class="ax-case-summary">{{ c.summary }}</p>
+            <div class="ax-case-meta">
+              <span><strong>CATEGORY:</strong> {{ c.category_label() }}</span>
+              <span><strong>LOCATION:</strong> {{ c.location }}</span>
+              <span><strong>INCIDENT DATE:</strong> {{ c.incident_date_formatted() }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

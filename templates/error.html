@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_code }} — ARCHIVE X{% endblock %}
+
+{% block content %}
+  <section class="ax-empty-state">
+    <p class="ax-empty-code">{{ error_code }} // HTTP {{ status_code }}</p>
+    <h2 class="ax-empty-title">{{ headline }}</h2>
+    <p class="ax-empty-copy">{{ message }}</p>
+    <a href="/" class="ax-btn">BACK TO ARCHIVE</a>
+  </section>
+{% endblock %}

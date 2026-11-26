@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ARCHIVE X — Classified Archive{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/archive-x-emblem.svg">
+  <link rel="stylesheet" href="/static/css/archive-x.css">
+</head>
+<body>
+  <header class="ax-header">
+    <div class="ax-shell ax-header-inner">
+      <a href="/" class="ax-brand">
+        <img src="/static/images/archive-x-emblem.svg" alt="ARCHIVE X Emblem" class="ax-emblem">
+        <div>
+          <h1 class="ax-brand-title">ARCHIVE X</h1>
+          <p class="ax-brand-sub">ANOMALY INVESTIGATION DIVISION</p>
+        </div>
+      </a>
+
+      <div class="ax-header-telemetry">
+        <p class="ax-motto">"Some things are not meant to be discovered."</p>
+        <span class="ax-status-pill">
+          <span class="ax-pulse-dot" aria-hidden="true"></span>
+          SYS // ONLINE
+        </span>
+
+        <div class="ax-auth-bar">
+          {% if is_authenticated %}
+            <span class="ax-clearance-tag">CLEARANCE: ADMIN</span>
+            <form method="post" action="/logout">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="ax-btn ax-btn-secondary ax-btn-sm">LOGOUT</button>
+            </form>
+          {% else %}
+            <a href="/login" class="ax-btn ax-btn-secondary ax-btn-sm">ADMIN ACCESS</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="ax-main">
+    <div class="ax-shell">
+      {% match flash %}
+        {% when Some with (msg) %}
+          <div class="ax-banner" role="status">
+            <span>// {{ msg }}</span>
+          </div>
+        {% when None %}
+      {% endmatch %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="ax-footer">
+    <div class="ax-shell ax-footer-inner">
+      <span>ARCHIVE X // ANOMALY INVESTIGATION DIVISION</span>
+      <span>FICTIONAL RESEARCH ARCHIVE — ACADEMIC SYSTEM PROJECT. ALL CASES, ENTITIES, AND LOCATIONS ARE FICTIONAL.</span>
+    </div>
+  </footer>
+
+  <script src="/static/js/archive-x.js" defer></script>
+</body>
+</html>

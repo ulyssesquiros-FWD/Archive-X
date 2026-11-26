@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}EDIT CASE{% else %}NEW CASE{% endif %} — ARCHIVE X{% endblock %}
+
+{% block content %}
+  <section class="ax-section-head">
+    <div>
+      <p class="ax-eyebrow">
+        {% if is_edit %}
+          DOSSIER MODIFICATION // {{ case_code.as_deref().unwrap_or("ACTIVE RECORD") }}
+        {% else %}
+          INTAKE TERMINAL // AUTO-GENERATED CASE CODE
+        {% endif %}
+      </p>
+      <h2 class="ax-page-title">
+        {% if is_edit %}Edit Case Dossier{% else %}Register New Case{% endif %}
+      </h2>
+    </div>
+    <a href="{{ cancel_url }}" class="ax-btn ax-btn-secondary" data-cancel-guard="true">CANCEL</a>
+  </section>
+
+  {% if !errors.is_empty() %}
+    <div class="ax-banner ax-banner-error" role="alert">
+      <strong>VALIDATION ERRORS DETECTED:</strong>
+      <ul>
+        {% for err in errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <section class="ax-panel">
+    <form method="post" action="{{ form_action }}" data-dirty-guard="true">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="ax-form-grid">
+        <div class="ax-field ax-col-span-2">
+          <label for="case-title" class="ax-label">DOSSIER TITLE *</label>
+          <input
+            id="case-title"
+            name="title"
+            type="text"
+            required
+            minlength="3"
+            maxlength="180"
+            value="{{ form.title }}"
+            placeholder="e.g., Sub-Basalt Harmonic Transmission 44-B"
+            class="ax-input"
+          >
+        </div>
+
+        <div class="ax-field">
+          <label for="case-category" class="ax-label">CATEGORY *</label>
+          <select id="case-category" name="category" required class="ax-select">
+            {% for cat in categories %}
+              <option value="{{ cat.as_db_str() }}" {% if cat.as_db_str() == form.category %}selected{% endif %}>
+                {{ cat.label() }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="ax-field">
+          <label for="case-location" class="ax-label">FICTIONAL LOCATION *</label>
+          <input
+            id="case-location"
+            name="location"
+            type="text"
+            required
+            minlength="2"
+            maxlength="160"
+            value="{{ form.location }}"
+            placeholder="e.g., Sector Kestrel-9, Boreal Shelf"
+            class="ax-input"
+          >
+        </div>
+
+        <div class="ax-field">
+          <label for="case-date" class="ax-label">INCIDENT DATE *</label>
+          <input
+            id="case-date"
+            name="incident_date"
+            type="date"
+            required
+            value="{{ form.incident_date }}"
+            class="ax-input"
+          >
+        </div>
+
+        <div class="ax-field">
+          <label for="case-status" class="ax-label">STATUS *</label>
+          <select id="case-status" name="status" required class="ax-select">
+            {% for st in statuses %}
+              <option value="{{ st.as_db_str() }}" {% if st.as_db_str() == form.status %}selected{% endif %}>
+                {{ st.as_db_str() }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="ax-field">
+          <label for="case-classification" class="ax-label">CLASSIFICATION LEVEL *</label>
+          <select id="case-classification" name="classification" required class="ax-select">
+            {% for cls in classifications %}
+              <option value="{{ cls.as_db_str() }}" {% if cls.as_db_str() == form.classification %}selected{% endif %}>
+                {{ cls.as_db_str() }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="ax-field">
+          <label for="case-evidence" class="ax-label">EVIDENCE URL (OPTIONAL)</label>
+          <input
+            id="case-evidence"
+            name="evidence_url"
+            type="url"
+            value="{{ form.evidence_url }}"
+            placeholder="https://example.org/archive-x/evidence-01"
+            class="ax-input"
+          >
+        </div>
+
+        <div class="ax-field ax-col-span-2">
+          <label for="case-summary" class="ax-label">EXECUTIVE SUMMARY (10–500 CHARS) *</label>
+          <textarea
+            id="case-summary"
+            name="summary"
+            required
+            minlength="10"
+            maxlength="500"
+            rows="3"
+            class="ax-textarea"
+          >{{ form.summary }}</textarea>
+        </div>
+
+        <div class="ax-field ax-col-span-2">
+          <label for="case-description" class="ax-label">FULL INVESTIGATION DESCRIPTION *</label>
+          <textarea
+            id="case-description"
+            name="description"
+            required
+            minlength="10"
+            maxlength="10000"
+            rows="7"
+            class="ax-textarea"
+          >{{ form.description }}</textarea>
+        </div>
+      </div>
+
+      <div class="ax-form-footer">
+        <a href="{{ cancel_url }}" class="ax-btn ax-btn-secondary" data-cancel-guard="true">CANCEL</a>
+        <button type="submit" class="ax-btn ax-btn-primary">SAVE CASE</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}
