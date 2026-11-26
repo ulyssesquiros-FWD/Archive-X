@@ -1,0 +1,54 @@
+[package]
+name = "archive-x"
+version = "0.1.0"
+edition = "2024"
+default-run = "archive-x"
+description = "ARCHIVE X — Classified Case Management System (fictional anomaly archive)"
+
+[lib]
+name = "archive_x"
+path = "src/lib.rs"
+
+[[bin]]
+name = "archive-x"
+path = "src/main.rs"
+
+[[bin]]
+name = "hash-password"
+path = "src/bin/hash_password.rs"
+
+[dependencies]
+argon2 = { version = "0.5", features = ["std"] }
+askama = "0.16"
+askama_web = { version = "0.16", features = ["axum-0.8"] }
+axum = { version = "0.8", features = ["macros"] }
+axum-extra = { version = "0.12", features = ["cookie"] }
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+hex = "0.4"
+rand = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+sqlx = { version = "0.8", features = [
+    "runtime-tokio",
+    "tls-rustls-ring-webpki",
+    "postgres",
+    "uuid",
+    "chrono",
+    "migrate",
+] }
+subtle = "2.6"
+thiserror = "2.0"
+time = "0.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["fs", "trace", "limit", "compression-gzip"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+url = "2.5"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
